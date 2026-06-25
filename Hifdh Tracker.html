@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8"/>
 <meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Ḥifẓ Tracker</title>
+<title>Ḥifdh Tracker</title>
 <script>(function(){try{var t=localStorage.getItem('hifdh_theme');if(!t)t=window.matchMedia&&window.matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light';document.documentElement.setAttribute('data-theme',t);}catch(e){document.documentElement.setAttribute('data-theme','light');}})();</script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
@@ -205,7 +205,7 @@ function App(){
     const iv=setInterval(()=>{
       const t=curTime();
       if(t===app.settings.morningTime&&notifRef.current.morning!==TODAY){
-        if(typeof Notification!=="undefined"&&Notification.permission==="granted")new Notification("📖 Morning Session",{body:"Your ḥifẓ session awaits. Bismillāh!"});
+        if(typeof Notification!=="undefined"&&Notification.permission==="granted")new Notification("📖 Morning Session",{body:"Your ḥifdh session awaits. Bismillāh!"});
         notifRef.current.morning=TODAY;
       }
       if(t===app.settings.eveningTime&&notifRef.current.evening!==TODAY){
@@ -260,7 +260,7 @@ function App(){
           <Watermark/>
           <div style={{maxWidth:660,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center",position:"relative"}}>
             <div>
-              <div style={{fontSize:23,fontWeight:600,fontFamily:"var(--display)",letterSpacing:.3,display:"flex",alignItems:"center",gap:8}}><span style={{color:"var(--header-accent)",fontSize:18}}>☽</span>Ḥifẓ Tracker</div>
+              <div style={{fontSize:23,fontWeight:600,fontFamily:"var(--display)",letterSpacing:.3,display:"flex",alignItems:"center",gap:8}}><span style={{color:"var(--header-accent)",fontSize:18}}>☽</span>Ḥifdh Tracker</div>
               <div style={{display:"flex",alignItems:"baseline",gap:8,marginTop:2}}>
                 <span style={{fontSize:14,opacity:.8,fontFamily:"var(--arabic)",letterSpacing:.5}} dir="rtl">سُورَةُ الْبَقَرَة</span>
                 <span style={{fontSize:11,opacity:.75}}>· {(app.baqarahPages||[]).length} pages memorised</span>
@@ -334,9 +334,9 @@ function Setup({onComplete,today}){
   const steps=[
     <div style={{textAlign:"center"}}>
       <div style={{display:"flex",justifyContent:"center",marginBottom:18,marginTop:6}}><Rub size={56} color="var(--accent)" sw={1.1}/></div>
-      <h1 style={{fontSize:30,color:C.primary,margin:"0 0 4px",fontFamily:"var(--display)",fontWeight:600}}>Ḥifẓ Tracker</h1>
+      <h1 style={{fontSize:30,color:C.primary,margin:"0 0 4px",fontFamily:"var(--display)",fontWeight:600}}>Ḥifdh Tracker</h1>
       <div style={{fontFamily:"var(--arabic)",fontSize:17,color:C.accent,marginBottom:14}}>بِسْمِ اللَّهِ</div>
-      <p style={{color:C.inkSoft,fontSize:14,lineHeight:1.75,margin:"0 0 28px"}}>Your personal companion for memorising Sūrat al-Baqarah and revising your ḥifẓ.</p>
+      <p style={{color:C.inkSoft,fontSize:14,lineHeight:1.75,margin:"0 0 28px"}}>Your personal companion for memorising Sūrat al-Baqarah and revising your ḥifdh.</p>
       <PBtn onClick={()=>setStep(1)}>Begin →</PBtn>
     </div>,
     <div>

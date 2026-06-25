@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Ḥifẓ Tracker</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.development.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.2/babel.min.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:#F7F4EE;color:#1A1A1A}
+input,select,button{font-family:inherit}
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:#C9A84C;border-radius:4px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script type="text/babel">
+const {useState,useEffect,useRef} = React;
+
+const SURAHS=[
+  {n:10,name:"Yūnus",pp:11},{n:11,name:"Hūd",pp:11},{n:12,name:"Yūsuf",pp:11},
+  {n:13,name:"Al-Raʿd",pp:6},{n:14,name:"Ibrāhīm",pp:5},{n:15,name:"Al-Ḥijr",pp:5},
+  {n:16,name:"Al-Naḥl",pp:13},{n:17,name:"Al-Isrāʾ",pp:12},{n:18,name:"Al-Kahf",pp:12},
+  {n:19,name:"Maryam",pp:7},{n:20,name:"Ṭāhā",pp:9},{n:21,name:"Al-Anbiyāʾ",pp:9},
+  {n:22,name:"Al-Ḥajj",pp:9},{n:23,name:"Al-Muʾminūn",pp:8},{n:24,name:"Al-Nūr",pp:9},
+  {n:25,name:"Al-Furqān",pp:7},{n:26,name:"Al-Shuʿarāʾ",pp:11},{n:27,name:"Al-Naml",pp:10},
+  {n:28,name:"Al-Qaṣaṣ",pp:11},{n:29,name:"Al-ʿAnkabūt",pp:8},{n:30,name:"Al-Rūm",pp:6},
+  {n:31,name:"Luqmān",pp:4},{n:32,name:"Al-Sajdah",pp:3},{n:33,name:"Al-Aḥzāb",pp:9},
+  {n:34,name:"Sabaʾ",pp:6},{n:35,name:"Fāṭir",pp:6},{n:36,name:"Yāsīn",pp:5},
+  {n:37,name:"Al-Ṣāffāt",pp:7},{n:38,name:"Ṣād",pp:6},{n:39,name:"Al-Zumar",pp:8},
+  {n:40,name:"Ghāfir",pp:8},{n:41,name:"Fuṣṣilat",pp:7},{n:42,name:"Al-Shūrā",pp:7},
+  {n:43,name:"Al-Zukhruf",pp:7},{n:44,name:"Al-Dukhān",pp:3},{n:45,name:"Al-Jāthiyah",pp:4},
+  {n:46,name:"Al-Aḥqāf",pp:5},{n:47,name:"Muḥammad",pp:5},{n:48,name:"Al-Fatḥ",pp:5},
+  {n:49,name:"Al-Ḥujurāt",pp:3},{n:50,name:"Qāf",pp:3},{n:51,name:"Al-Dhāriyāt",pp:3},
+  {n:52,name:"Al-Ṭūr",pp:3},{n:53,name:"Al-Najm",pp:3},{n:54,name:"Al-Qamar",pp:3},
+  {n:55,name:"Al-Raḥmān",pp:4},{n:56,name:"Al-Wāqiʿah",pp:4},{n:57,name:"Al-Ḥadīd",pp:5},
+  {n:58,name:"Al-Mujādilah",pp:4},{n:59,name:"Al-Ḥashr",pp:4},{n:60,name:"Al-Mumtaḥanah",pp:3},
+  {n:61,name:"Al-Ṣaff",pp:2},{n:62,name:"Al-Jumuʿah",pp:2},{n:63,name:"Al-Munāfiqūn",pp:2},
+  {n:64,name:"Al-Taghābun",pp:2},{n:65,name:"Al-Ṭalāq",pp:2},{n:66,name:"Al-Taḥrīm",pp:2},
+  {n:67,name:"Al-Mulk",pp:3},{n:68,name:"Al-Qalam",pp:3},{n:69,name:"Al-Ḥāqqah",pp:2},
+  {n:70,name:"Al-Maʿārij",pp:2},{n:71,name:"Nūḥ",pp:2},{n:72,name:"Al-Jinn",pp:2},
+  {n:73,name:"Al-Muzzammil",pp:2},{n:74,name:"Al-Muddathir",pp:2},{n:75,name:"Al-Qiyāmah",pp:2},
+  {n:76,name:"Al-Insān",pp:2},{n:77,name:"Al-Mursalāt",pp:2},{n:78,name:"Al-Nabaʾ",pp:2},
+  {n:79,name:"Al-Nāziʿāt",pp:2},{n:80,name:"ʿAbasa",pp:1},{n:81,name:"Al-Takwīr",pp:1},
+  {n:82,name:"Al-Infiṭār",pp:1},{n:83,name:"Al-Muṭaffifīn",pp:2},{n:84,name:"Al-Inshiqāq",pp:1},
+  {n:85,name:"Al-Burūj",pp:1},{n:86,name:"Al-Ṭāriq",pp:1},{n:87,name:"Al-Aʿlā",pp:1},
+  {n:88,name:"Al-Ghāshiyah",pp:1},{n:89,name:"Al-Fajr",pp:2},{n:90,name:"Al-Balad",pp:1},
+  {n:91,name:"Al-Shams",pp:1},{n:92,name:"Al-Layl",pp:1},{n:93,name:"Al-Ḍuḥā",pp:1},
+  {n:94,name:"Al-Sharḥ",pp:1},{n:95,name:"Al-Tīn",pp:1},{n:96,name:"Al-ʿAlaq",pp:1},
+  {n:97,name:"Al-Qadr",pp:1},{n:98,name:"Al-Bayyinah",pp:2},{n:99,name:"Al-Zalzalah",pp:1},
+  {n:100,name:"Al-ʿĀdiyāt",pp:1},{n:101,name:"Al-Qāriʿah",pp:1},{n:102,name:"Al-Takāthur",pp:1},
+  {n:103,name:"Al-ʿAṣr",pp:1},{n:104,name:"Al-Humazah",pp:1},{n:105,name:"Al-Fīl",pp:1},
+  {n:106,name:"Quraysh",pp:1},{n:107,name:"Al-Māʿūn",pp:1},{n:108,name:"Al-Kawthar",pp:1},
+  {n:109,name:"Al-Kāfirūn",pp:1},{n:110,name:"Al-Naṣr",pp:1},{n:111,name:"Al-Masad",pp:1},
+  {n:112,name:"Al-Ikhlāṣ",pp:1},{n:113,name:"Al-Falaq",pp:1},{n:114,name:"Al-Nās",pp:1},
+];
+
+// Smart rotation: surahs ≥9pp → solo; shorter surahs → grouped to ~10pp per session
+// Each session has { label, customLabel, pages } so users can rename any session
+function buildRotation(nums){
+  const TARGET=10,MAX_GROUP=14,SOLO=9;
+  const sessions=[];let grp=[],grpPP=0;
+  const flush=()=>{if(!grp.length)return;sessions.push({label:grp.map(s=>s.name).join(' + ')+' ('+grpPP+' pp.)',customLabel:null,pages:grpPP});grp=[];grpPP=0;};
+  for(const n of nums){
+    const s=SURAHS.find(x=>x.n===n);if(!s)continue;
+    if(s.pp>=SOLO){flush();sessions.push({label:s.name+' — Full ('+s.pp+' pp.)',customLabel:null,pages:s.pp});}
+    else{
+      if(grpPP+s.pp>MAX_GROUP&&grpPP>=7)flush();
+      grp.push(s);grpPP+=s.pp;
+      if(grpPP>=TARGET)flush();
+    }
+  }
+  flush();
+  return sessions;
+}
+
+const C={bg:"#F7F4EE",card:"#FFF",border:"#E2DDD6",primary:"#1B4D35",accent:"#C9A84C",muted:"#6B7280",success:"#15803D"};
+const PH={10:{label:"New",color:"#7C3AED"},7:{label:"Day 2",color:"#1D4ED8"},5:{label:"Day 3",color:"#0F766E"},3:{label:"Day 4",color:"#B45309"},1:{label:"Daily",color:"#6B7280"}};
+
+const toDay=()=>new Date().toISOString().split("T")[0];
+const ddiff=(a,b)=>Math.floor((new Date(b)-new Date(a))/86400000);
+const schedTgt=d=>d===1?10:d===2?7:d===3?5:d===4?3:d>=5?1:0;
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2);
+const sumReps=p=>p.logs.reduce((s,l)=>s+l.reps,0);
+const fmtFull=d=>new Date(d).toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"});
+const fmtSh=d=>new Date(d).toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});
+const curTime=()=>{const n=new Date();return `${String(n.getHours()).padStart(2,"0")}:${String(n.getMinutes()).padStart(2,"0")}`;};
+
+const LSKEY="hifdh_v8";
+const stGet=()=>{try{const r=localStorage.getItem(LSKEY);return r?JSON.parse(r):null;}catch{return null;}};
+const stSet=d=>{try{localStorage.setItem(LSKEY,JSON.stringify(d));}catch(e){console.error(e);}};
+
+const IS={width:"100%",padding:"9px 12px",border:"1px solid #E2DDD6",borderRadius:8,fontSize:14,boxSizing:"border-box",outline:"none",fontFamily:"inherit"};
+
+function Card({children,style={}}){return <div style={{background:C.card,border:"1px solid #E2DDD6",borderRadius:12,padding:"14px 15px",boxShadow:"0 1px 3px rgba(0,0,0,.04)",...style}}>{children}</div>;}
+function SH({icon,title}){return <div style={{display:"flex",alignItems:"center",gap:6,margin:"16px 0 8px",paddingBottom:4,borderBottom:"1px solid #E2DDD6"}}><span>{icon}</span><span style={{fontSize:11,fontWeight:800,color:C.primary,letterSpacing:.6,textTransform:"uppercase"}}>{title}</span></div>;}
+function Fld({label,children}){return <div style={{marginBottom:13}}><label style={{display:"block",fontSize:11,fontWeight:700,color:C.primary,marginBottom:5,textTransform:"uppercase",letterSpacing:.3}}>{label}</label>{children}</div>;}
+function PBtn({onClick,children,color}){return <button onClick={onClick} style={{width:"100%",padding:12,background:color||C.primary,color:"white",border:"none",borderRadius:10,fontSize:14,fontWeight:700,cursor:"pointer"}}>{children}</button>;}
+function SmBtn({onClick,children}){return <button onClick={onClick} style={{padding:"5px 11px",background:"none",border:"1px solid #E2DDD6",borderRadius:7,fontSize:12,color:C.muted,cursor:"pointer",whiteSpace:"nowrap"}}>{children}</button>;}
+function GBtn({onClick,children}){return <button onClick={onClick} style={{padding:"8px 14px",background:C.success,color:"white",border:"none",borderRadius:8,fontSize:13,fontWeight:700,cursor:"pointer",whiteSpace:"nowrap"}}>{children}</button>;}
+function Adj({onClick,children}){return <button onClick={onClick} style={{padding:"8px 12px",background:"#F5F3EE",border:"none",cursor:"pointer",fontSize:16,fontWeight:700,color:C.muted}}>{children}</button>;}
+function Counter({label,value,onChange}){
+  return <div style={{background:"#F7F4EE",borderRadius:9,padding:"10px 12px",textAlign:"center"}}>
+    <div style={{fontSize:10,fontWeight:700,color:C.muted,marginBottom:8,textTransform:"uppercase",letterSpacing:.4}}>{label}</div>
+    <div style={{display:"flex",alignItems:"center",gap:8,justifyContent:"center"}}>
+      <button onClick={()=>onChange(Math.max(0,value-1))} style={{width:28,height:28,borderRadius:"50%",border:"1px solid #E2DDD6",background:"white",cursor:"pointer",fontSize:15,fontWeight:700}}>−</button>
+      <span style={{fontSize:22,fontWeight:800,color:C.primary,minWidth:30,textAlign:"center"}}>{value}</span>
+      <button onClick={()=>onChange(value+1)} style={{width:28,height:28,borderRadius:"50%",border:"1px solid #E2DDD6",background:"white",cursor:"pointer",fontSize:15,fontWeight:700}}>+</button>
+    </div>
+  </div>;
+}
+
+function App(){
+  const [app,setApp]=useState(null);
+  const [tab,setTab]=useState("today");
+  const notifRef=useRef({morning:"",evening:""});
+  const TODAY=toDay();
+
+  useEffect(()=>{setApp(stGet()||{setupDone:false});},[]);
+  useEffect(()=>{if(app)stSet(app);},[app]);
+  useEffect(()=>{
+    if(!app?.settings?.notifEnabled)return;
+    const iv=setInterval(()=>{
+      const t=curTime();
+      if(t===app.settings.morningTime&&notifRef.current.morning!==TODAY){
+        if(typeof Notification!=="undefined"&&Notification.permission==="granted")new Notification("📖 Morning Session",{body:"Your ḥifẓ session awaits. Bismillāh!"});
+        notifRef.current.morning=TODAY;
+      }
+      if(t===app.settings.eveningTime&&notifRef.current.evening!==TODAY){
+        if(typeof Notification!=="undefined"&&Notification.permission==="granted")new Notification("🌙 Evening Revision",{body:"Old surah revision & tomorrow's softening."});
+        notifRef.current.evening=TODAY;
+      }
+    },30000);
+    return()=>clearInterval(iv);
+  },[app,TODAY]);
+
+  const upd=fn=>setApp(prev=>{const next=JSON.parse(JSON.stringify(prev));fn(next);return next;});
+  const tlog=a=>a.dailyLogs?.[TODAY]||{baqRev:{done:false,half:a.baqarahSplit?.currentHalf||"A"},oldSurah:{done:false},soft:{readTimes:0,listenTimes:0,done:false}};
+
+  const logScheduled=(pid,reps,tgt)=>upd(a=>{const p=a.baqarahPages.find(x=>x.id===pid);p.logs=p.logs.filter(l=>!(l.date===TODAY&&l.type==="scheduled"));p.logs.push({date:TODAY,reps,type:"scheduled",target:tgt});});
+  const logBonus=(pid,reps)=>upd(a=>{a.baqarahPages.find(x=>x.id===pid).logs.push({date:TODAY,reps,type:"bonus",target:0});});
+  const addPage=(label,date)=>upd(a=>{a.baqarahPages.push({id:uid(),label,completionDate:date,logs:[]});});
+  const completeCurrent=()=>upd(a=>{a.baqarahPages.push({id:uid(),label:a.currentPage.label,completionDate:TODAY,logs:[]});a.currentPage={label:`Page ${a.baqarahPages.length+1}`,totalLines:a.currentPage.totalLines,linesDone:0,tomorrowPortion:""};});
+  const updateCurrent=patch=>upd(a=>{a.currentPage={...a.currentPage,...patch};});
+  const markBaqDone=()=>upd(a=>{const half=a.baqarahSplit.currentHalf;const ex=a.dailyLogs?.[TODAY]||{};a.dailyLogs={...(a.dailyLogs||{}),[TODAY]:{...ex,baqRev:{done:true,half}}};a.baqarahSplit.currentHalf=half==="A"?"B":"A";});
+  const unmarkBaq=()=>upd(a=>{const ex=a.dailyLogs?.[TODAY]||{};const half=ex.baqRev?.half||"A";a.dailyLogs={...(a.dailyLogs||{}),[TODAY]:{...ex,baqRev:{done:false,half}}};a.baqarahSplit.currentHalf=half;});
+  const markOldDone=()=>upd(a=>{const ex=a.dailyLogs?.[TODAY]||{};a.dailyLogs={...(a.dailyLogs||{}),[TODAY]:{...ex,oldSurah:{done:true}}};const sc=a.surahRotation.schedule;if(sc.length>0)a.surahRotation.currentIndex=(a.surahRotation.currentIndex+1)%sc.length;});
+  const unmarkOld=()=>upd(a=>{const ex=a.dailyLogs?.[TODAY]||{};a.dailyLogs={...(a.dailyLogs||{}),[TODAY]:{...ex,oldSurah:{done:false}}};const sc=a.surahRotation.schedule;if(sc.length>0)a.surahRotation.currentIndex=(a.surahRotation.currentIndex-1+sc.length)%sc.length;});
+  const updateSoft=patch=>upd(a=>{const ex=a.dailyLogs?.[TODAY]||{};const soft=ex.soft||{readTimes:0,listenTimes:0,done:false};a.dailyLogs={...(a.dailyLogs||{}),[TODAY]:{...ex,soft:{...soft,...patch}}};});
+  const jumpTo=i=>upd(a=>{a.surahRotation.currentIndex=i;});
+  const editSessionLabel=(i,lbl)=>upd(a=>{if(a.surahRotation.schedule[i])a.surahRotation.schedule[i].customLabel=lbl||null;});
+  const enableNotifs=async()=>{
+    if(typeof Notification==="undefined")return alert("Notifications not supported.");
+    const p=await Notification.requestPermission();
+    if(p==="granted")upd(a=>{a.settings.notifEnabled=true;});
+    else alert("Notifications blocked. Please enable in your browser settings.");
+  };
+
+  if(!app)return <div style={{display:"flex",alignItems:"center",justifyContent:"center",height:"100vh",background:C.bg,color:C.primary,fontSize:17}}>Loading…</div>;
+  if(!app.setupDone)return <Setup onComplete={state=>upd(a=>{Object.assign(a,state);})} today={TODAY}/>;
+
+  const schedItems=(app.baqarahPages||[]).map(p=>{
+    const d=ddiff(p.completionDate,TODAY);const tgt=schedTgt(d);if(!tgt)return null;
+    const schedLog=p.logs.find(l=>l.date===TODAY&&l.type==="scheduled");
+    const bonusToday=p.logs.filter(l=>l.date===TODAY&&l.type==="bonus").reduce((s,l)=>s+l.reps,0);
+    return {...p,diff:d,target:tgt,schedLog,bonusToday,total:sumReps(p)};
+  }).filter(Boolean).sort((a,b)=>b.target-a.target);
+
+  const tl=tlog(app);
+  const todaySurah=app.surahRotation?.schedule?.[app.surahRotation.currentIndex]||null;
+  const revDone=schedItems.filter(x=>x.schedLog).length;
+  const TABS=[{k:"today",l:"Today"},{k:"review",l:"Review"},{k:"pages",l:"Pages"},{k:"surahs",l:"Surahs"},{k:"settings",l:"Settings"}];
+
+  return (
+    <div style={{minHeight:"100vh",background:C.bg}}>
+      <div style={{background:C.primary,color:"white",padding:"12px 18px",position:"sticky",top:0,zIndex:10}}>
+        <div style={{maxWidth:660,margin:"0 auto",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div><div style={{fontSize:17,fontWeight:700}}>☽ Ḥifẓ Tracker</div>
+            <div style={{fontSize:11,opacity:.7,marginTop:1}}>سُورَةُ الْبَقَرَة · {(app.baqarahPages||[]).length} pages</div></div>
+          <div style={{textAlign:"right"}}>
+            <div style={{fontSize:11,opacity:.6}}>{new Date().toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})}</div>
+            <div style={{fontSize:13,color:C.accent,fontWeight:600,marginTop:2}}>{revDone}/{schedItems.length} reviews done</div>
+          </div>
+        </div>
+      </div>
+      <div style={{background:"white",borderBottom:"1px solid #E2DDD6",position:"sticky",top:53,zIndex:9}}>
+        <div style={{maxWidth:660,margin:"0 auto",display:"flex"}}>
+          {TABS.map(({k,l})=><button key={k} onClick={()=>setTab(k)} style={{flex:1,padding:"10px 0",border:"none",background:"none",fontSize:12,fontWeight:tab===k?700:400,cursor:"pointer",color:tab===k?C.primary:C.muted,borderBottom:`3px solid ${tab===k?C.primary:"transparent"}`}}>{l}</button>)}
+        </div>
+      </div>
+      <div style={{maxWidth:660,margin:"0 auto",padding:16}}>
+        {tab==="today"&&<TodayTab currentPage={app.currentPage} baqarahSplit={app.baqarahSplit} schedItems={schedItems} tl={tl} todaySurah={todaySurah} targetReps={app.settings.targetReps} onUpdateCurrent={updateCurrent} onCompleteCurrent={completeCurrent} onMarkBaqDone={markBaqDone} onUnmarkBaq={unmarkBaq} onMarkOldDone={markOldDone} onUnmarkOld={unmarkOld} onUpdateSoft={updateSoft} onGoReview={()=>setTab("review")}/>}
+        {tab==="review"&&<ReviewTab schedItems={schedItems} pages={app.baqarahPages||[]} targetReps={app.settings.targetReps} today={TODAY} onLogScheduled={logScheduled} onLogBonus={logBonus}/>}
+        {tab==="pages"&&<PagesTab pages={app.baqarahPages||[]} targetReps={app.settings.targetReps} today={TODAY}/>}
+        {tab==="surahs"&&<SurahsTab rotation={app.surahRotation} onUpdateRotation={nums=>upd(a=>{a.surahRotation.selectedNums=nums;a.surahRotation.schedule=buildRotation(nums);a.surahRotation.currentIndex=0;})} onJumpTo={jumpTo} onEditLabel={editSessionLabel}/>}
+        {tab==="settings"&&<SettingsTab settings={app.settings} split={app.baqarahSplit} pages={app.baqarahPages||[]} today={TODAY} onUpdateSettings={p=>upd(a=>{a.settings={...a.settings,...p};})} onUpdateSplit={p=>upd(a=>{a.baqarahSplit={...a.baqarahSplit,...p};})} onEnableNotifs={enableNotifs} onAddPage={addPage}/>}
+      </div>
+    </div>
+  );
+}
+
+function Setup({onComplete,today}){
+  const [step,setStep]=useState(0);
+  const [d,setD]=useState({pagesCount:20,currentLabel:"Page 21",totalLines:15,splitA:"Pages 1–11",splitB:"Pages 12–21",targetReps:75,selectedNums:SURAHS.map(s=>s.n),morningTime:"07:00",eveningTime:"21:00"});
+  const upd=p=>setD(prev=>({...prev,...p}));
+  const toggle=n=>upd({selectedNums:d.selectedNums.includes(n)?d.selectedNums.filter(x=>x!==n):[...d.selectedNums,n].sort((a,b)=>a-b)});
+  const finish=()=>{
+    const past=new Date();past.setDate(past.getDate()-30);
+    const pastStr=past.toISOString().split("T")[0];
+    const pages=Array.from({length:d.pagesCount},(_,i)=>({id:uid(),label:`Page ${i+1}`,completionDate:pastStr,logs:[]}));
+    const nums=[...d.selectedNums].sort((a,b)=>a-b);
+    onComplete({baqarahPages:pages,currentPage:{label:d.currentLabel,totalLines:d.totalLines,linesDone:0,tomorrowPortion:""},baqarahSplit:{halfA:d.splitA,halfB:d.splitB,currentHalf:"A"},surahRotation:{selectedNums:nums,schedule:buildRotation(nums),currentIndex:0},dailyLogs:{},settings:{targetReps:d.targetReps,morningTime:d.morningTime,eveningTime:d.eveningTime,notifEnabled:false},setupDone:true});
+  };
+  const steps=[
+    <div style={{textAlign:"center"}}>
+      <div style={{fontSize:52,margin:"10px 0 14px"}}>☽</div>
+      <h1 style={{fontSize:22,color:C.primary,margin:"0 0 10px"}}>Ḥifẓ Tracker</h1>
+      <p style={{color:C.muted,fontSize:13.5,lineHeight:1.7,margin:"0 0 28px"}}>Your personal companion for memorising Sūrat al-Baqarah and revising your ḥifẓ.</p>
+      <PBtn onClick={()=>setStep(1)}>Begin →</PBtn>
+    </div>,
+    <div>
+      <div style={{fontSize:11,color:C.muted,fontWeight:700,marginBottom:4}}>STEP 1 OF 3</div>
+      <h2 style={{fontSize:18,color:C.primary,margin:"0 0 18px"}}>Sūrat al-Baqarah</h2>
+      <Fld label="Pages already memorised"><input type="number" min={0} max={286} value={d.pagesCount} onChange={e=>upd({pagesCount:+e.target.value})} style={IS}/></Fld>
+      <Fld label="Current page being memorised"><input type="text" value={d.currentLabel} onChange={e=>upd({currentLabel:e.target.value})} style={IS}/></Fld>
+      <Fld label="Lines per page"><input type="number" min={5} max={20} value={d.totalLines} onChange={e=>upd({totalLines:+e.target.value})} style={IS}/></Fld>
+      <Fld label="Target total repetitions per page"><input type="number" min={10} max={500} value={d.targetReps} onChange={e=>upd({targetReps:+e.target.value})} style={IS}/></Fld>
+      <p style={{fontSize:12,fontWeight:700,color:C.primary,margin:"16px 0 8px"}}>Half-Juz Revision Split</p>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:22}}>
+        <Fld label="Half A (Day 1,3,5…)"><input type="text" value={d.splitA} onChange={e=>upd({splitA:e.target.value})} style={IS}/></Fld>
+        <Fld label="Half B (Day 2,4,6…)"><input type="text" value={d.splitB} onChange={e=>upd({splitB:e.target.value})} style={IS}/></Fld>
+      </div>
+      <PBtn onClick={()=>setStep(2)}>Next →</PBtn>
+    </div>,
+    <div>
+      <div style={{fontSize:11,color:C.muted,fontWeight:700,marginBottom:4}}>STEP 2 OF 3</div>
+      <h2 style={{fontSize:18,color:C.primary,margin:"0 0 6px"}}>Old Surahs</h2>
+      <p style={{color:C.muted,fontSize:12.5,margin:"0 0 10px"}}>Tick what you have memorised. After setup, go to the Surahs tab to jump the rotation to your current position.</p>
+      <div style={{display:"flex",gap:6,marginBottom:8}}>
+        <button onClick={()=>upd({selectedNums:SURAHS.map(s=>s.n)})} style={{fontSize:12,padding:"4px 10px",border:"1px solid #E2DDD6",borderRadius:6,cursor:"pointer",background:"white",color:C.primary}}>All</button>
+        <button onClick={()=>upd({selectedNums:[]})} style={{fontSize:12,padding:"4px 10px",border:"1px solid #E2DDD6",borderRadius:6,cursor:"pointer",background:"white",color:C.muted}}>None</button>
+      </div>
+      <div style={{maxHeight:240,overflowY:"auto",border:"1px solid #E2DDD6",borderRadius:10,padding:"8px 10px",marginBottom:10}}>
+        {SURAHS.map(s=>{const sel=d.selectedNums.includes(s.n);return(
+          <div key={s.n} onClick={()=>toggle(s.n)} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 6px",borderRadius:7,cursor:"pointer",background:sel?"#1B4D3510":"transparent",marginBottom:1}}>
+            <div style={{width:16,height:16,borderRadius:4,border:`2px solid ${sel?C.primary:"#E2DDD6"}`,background:sel?C.primary:"white",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>{sel&&<span style={{color:"white",fontSize:9,fontWeight:900}}>✓</span>}</div>
+            <span style={{fontSize:13,flex:1,fontWeight:sel?600:400}}>{s.n}. {s.name}</span>
+            <span style={{fontSize:11,color:C.muted}}>{s.pp}pp</span>
+          </div>
+        );})}
+      </div>
+      <p style={{fontSize:12,color:C.muted,marginBottom:14}}>{d.selectedNums.length} surahs → {buildRotation(d.selectedNums).length} sessions</p>
+      <PBtn onClick={()=>setStep(3)}>Next →</PBtn>
+    </div>,
+    <div>
+      <div style={{fontSize:11,color:C.muted,fontWeight:700,marginBottom:4}}>STEP 3 OF 3</div>
+      <h2 style={{fontSize:18,color:C.primary,margin:"0 0 6px"}}>Reminders</h2>
+      <p style={{color:C.muted,fontSize:12.5,margin:"0 0 16px"}}>Set morning and evening reminder times. These fire while this tab is open.</p>
+      <Fld label="Morning reminder"><input type="time" value={d.morningTime} onChange={e=>upd({morningTime:e.target.value})} style={IS}/></Fld>
+      <Fld label="Evening reminder"><input type="time" value={d.eveningTime} onChange={e=>upd({eveningTime:e.target.value})} style={IS}/></Fld>
+      <div style={{background:"#1B4D350D",border:"1px solid #1B4D3525",borderRadius:10,padding:12,marginBottom:20,fontSize:12.5,color:C.primary,lineHeight:1.6}}>
+        You can grant browser notification permission after setup in the Settings tab. Data is saved in your browser's localStorage.
+      </div>
+      <PBtn onClick={finish}>Start Tracking ↗</PBtn>
+    </div>,
+  ];
+  return(
+    <div style={{minHeight:"100vh",background:C.bg,display:"flex",alignItems:"center",justifyContent:"center",padding:20}}>
+      <div style={{background:"white",borderRadius:16,padding:28,maxWidth:440,width:"100%",boxShadow:"0 4px 20px rgba(0,0,0,.08)",border:"1px solid #E2DDD6"}}>
+        {step>0&&<button onClick={()=>setStep(s=>s-1)} style={{background:"none",border:"none",color:C.muted,cursor:"pointer",fontSize:13,padding:"0 0 14px",display:"block"}}>← Back</button>}
+        {steps[step]}
+      </div>
+    </div>
+  );
+}
+
+function TodayTab({currentPage,baqarahSplit,schedItems,tl,todaySurah,targetReps,onUpdateCurrent,onCompleteCurrent,onMarkBaqDone,onUnmarkBaq,onMarkOldDone,onUnmarkOld,onUpdateSoft,onGoReview}){
+  const pct=currentPage.totalLines>0?Math.round((currentPage.linesDone/currentPage.totalLines)*100):0;
+  const baqHalf=tl.baqRev?.half||baqarahSplit.currentHalf;
+  const baqDone=tl.baqRev?.done||false;
+  const oldDone=tl.oldSurah?.done||false;
+  const soft=tl.soft||{readTimes:0,listenTimes:0,done:false};
+  const intense=schedItems.filter(x=>x.target>=3);
+  const intenseDone=intense.filter(x=>x.schedLog).length;
+  return <div>
+    <SH icon="📖" title="New Memorisation"/>
+    <Card>
+      <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+        <div><div style={{fontWeight:700,fontSize:15,color:C.primary}}>{currentPage.label}</div><div style={{fontSize:12,color:C.muted,marginTop:2}}>Line {currentPage.linesDone} of {currentPage.totalLines}</div></div>
+        <div style={{fontSize:14,fontWeight:800,color:pct>=100?C.success:C.primary}}>{pct}%</div>
+      </div>
+      <div style={{background:"#F0EDE8",borderRadius:100,height:6,marginBottom:12}}><div style={{width:`${pct}%`,background:C.accent,borderRadius:100,height:"100%",transition:"width .3s"}}/></div>
+      <div style={{display:"flex",gap:8}}>
+        <div style={{display:"flex",border:"1px solid #E2DDD6",borderRadius:8,overflow:"hidden",flex:1}}>
+          <Adj onClick={()=>onUpdateCurrent({linesDone:Math.max(0,currentPage.linesDone-1)})}>−</Adj>
+          <input type="number" min={0} max={currentPage.totalLines} value={currentPage.linesDone} onChange={e=>onUpdateCurrent({linesDone:Math.min(+e.target.value,currentPage.totalLines)})} style={{flex:1,textAlign:"center",border:"none",fontSize:16,fontWeight:700,outline:"none",color:C.primary}}/>
+          <Adj onClick={()=>onUpdateCurrent({linesDone:Math.min(currentPage.linesDone+1,currentPage.totalLines)})}>+</Adj>
+        </div>
+        {currentPage.linesDone>=currentPage.totalLines&&<button onClick={onCompleteCurrent} style={{padding:"8px 13px",background:C.success,color:"white",border:"none",borderRadius:8,fontWeight:700,cursor:"pointer",fontSize:13,whiteSpace:"nowrap"}}>✓ Complete</button>}
+      </div>
+    </Card>
+    <SH icon="🔄" title="Intensive Review (10× 7× 5× 3×)"/>
+    <Card>
+      {intense.length===0
+        ?<div style={{textAlign:"center",color:C.muted,fontSize:13,padding:"4px 0"}}>No intensive reviews today</div>
+        :<div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div>
+            <div style={{display:"flex",gap:5,marginBottom:4,flexWrap:"wrap"}}>
+              {[10,7,5,3].map(t=>schedItems.filter(x=>x.target===t).length>0&&<span key={t} style={{background:PH[t].color,color:"white",fontSize:10,fontWeight:700,borderRadius:20,padding:"2px 8px"}}>{schedItems.filter(x=>x.target===t).length}×{t}</span>)}
+            </div>
+            <div style={{fontSize:12,color:C.muted}}>{intenseDone}/{intense.length} done · {schedItems.filter(x=>x.target===1).length} daily (1×) pages</div>
+          </div>
+          <button onClick={onGoReview} style={{padding:"8px 13px",background:C.primary,color:"white",border:"none",borderRadius:8,fontSize:12,fontWeight:700,cursor:"pointer"}}>Log →</button>
+        </div>}
+    </Card>
+    <SH icon="📚" title="Baqarah Revision — Half-Juz"/>
+    <Card style={{borderLeft:`4px solid ${baqDone?C.success:C.accent}`}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+        <div>
+          <div style={{fontSize:10,color:C.muted,fontWeight:700,marginBottom:3,letterSpacing:.4}}>HALF {baqHalf} · TODAY</div>
+          <div style={{fontSize:15,fontWeight:700,color:C.primary}}>{baqHalf==="A"?baqarahSplit.halfA:baqarahSplit.halfB}</div>
+          <div style={{fontSize:12,color:C.muted,marginTop:4}}>Next: Half {baqHalf==="A"?"B":"A"} — {baqHalf==="A"?baqarahSplit.halfB:baqarahSplit.halfA}</div>
+          {baqDone&&<div style={{color:C.success,fontSize:12,fontWeight:600,marginTop:6}}>✓ Done today</div>}
+        </div>
+        {baqDone?<SmBtn onClick={onUnmarkBaq}>Undo</SmBtn>:<GBtn onClick={onMarkBaqDone}>✓ Done</GBtn>}
+      </div>
+    </Card>
+    <SH icon="📗" title="Old Surah Revision"/>
+    <Card style={{borderLeft:`4px solid ${oldDone?C.success:"#7C3AED"}`}}>
+      {todaySurah
+        ?<div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
+          <div>
+            <div style={{fontSize:10,color:C.muted,fontWeight:700,marginBottom:3,letterSpacing:.4}}>EVENING SESSION</div>
+            <div style={{fontSize:15,fontWeight:700,color:C.primary}}>{todaySurah.label}</div>
+            {oldDone&&<div style={{color:C.success,fontSize:12,fontWeight:600,marginTop:6}}>✓ Done today</div>}
+          </div>
+          {oldDone?<SmBtn onClick={onUnmarkOld}>Undo</SmBtn>:<GBtn onClick={onMarkOldDone}>✓ Done</GBtn>}
+        </div>
+        :<div style={{textAlign:"center",color:C.muted,fontSize:13,padding:"4px 0"}}>No surahs set up — go to <b>Surahs</b> tab.</div>}
+    </Card>
+    <SH icon="🌙" title="Evening Softening"/>
+    <Card style={{borderLeft:`4px solid ${soft.done?C.success:C.muted}`,marginBottom:8}}>
+      <div style={{marginBottom:10}}>
+        <div style={{fontSize:10,color:C.muted,fontWeight:700,marginBottom:5,letterSpacing:.4}}>TOMORROW'S PORTION</div>
+        <input type="text" value={currentPage.tomorrowPortion} onChange={e=>onUpdateCurrent({tomorrowPortion:e.target.value})} placeholder="e.g. Page 21 lines 13–15" style={{width:"100%",padding:"8px 11px",border:"1px solid #E2DDD6",borderRadius:8,fontSize:13.5,boxSizing:"border-box",outline:"none",fontFamily:"inherit"}}/>
+      </div>
+      <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:10}}>
+        <Counter label="📖 Read" value={soft.readTimes} onChange={v=>onUpdateSoft({readTimes:v,done:false})}/>
+        <Counter label="🎧 Listen" value={soft.listenTimes} onChange={v=>onUpdateSoft({listenTimes:v,done:false})}/>
+      </div>
+      {soft.done
+        ?<div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}><span style={{color:C.success,fontSize:12,fontWeight:600}}>✓ Done (Read {soft.readTimes}× · Listen {soft.listenTimes}×)</span><SmBtn onClick={()=>onUpdateSoft({done:false})}>Undo</SmBtn></div>
+        :<PBtn onClick={()=>onUpdateSoft({done:true})}>Mark Softening Complete</PBtn>}
+    </Card>
+  </div>;
+}
+
+function ReviewTab({schedItems,pages,targetReps,today,onLogScheduled,onLogBonus}){
+  const [bonOpen,setBonOpen]=useState(false);
+  const [bonPage,setBonPage]=useState("");
+  const [bonReps,setBonReps]=useState(1);
+  return <div>
+    <p style={{fontSize:13,color:C.muted,marginBottom:14}}>{schedItems.length===0?"No pages scheduled today.":`${schedItems.length} pages to review`}</p>
+    {schedItems.map(item=><ReviewCard key={item.id} item={item} targetReps={targetReps} onLog={reps=>onLogScheduled(item.id,reps,item.target)}/>)}
+    <div style={{marginTop:16}}>
+      <button onClick={()=>setBonOpen(v=>!v)} style={{width:"100%",padding:10,background:"white",border:`1.5px dashed ${C.accent}`,borderRadius:10,color:C.accent,fontSize:13,fontWeight:700,cursor:"pointer"}}>⭐ Log Bonus Repetitions</button>
+      {bonOpen&&<div style={{background:"white",border:"1px solid #E2DDD6",borderRadius:10,padding:14,marginTop:8}}>
+        <select value={bonPage} onChange={e=>setBonPage(e.target.value)} style={{width:"100%",padding:"8px 11px",border:"1px solid #E2DDD6",borderRadius:7,fontSize:13,marginBottom:8,boxSizing:"border-box"}}>
+          <option value="">— Select page —</option>
+          {pages.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}
+        </select>
+        <div style={{display:"flex",gap:8}}>
+          <input type="number" min={1} value={bonReps} onChange={e=>setBonReps(+e.target.value)} style={{flex:1,padding:"8px 11px",border:"1px solid #E2DDD6",borderRadius:7,fontSize:14}}/>
+          <button onClick={()=>{if(bonPage&&bonReps>0){onLogBonus(bonPage,bonReps);setBonPage("");setBonReps(1);setBonOpen(false);}}} style={{padding:"8px 16px",background:C.accent,color:"white",border:"none",borderRadius:7,fontWeight:700,cursor:"pointer"}}>Log</button>
+        </div>
+      </div>}
+    </div>
+  </div>;
+}
+
+function ReviewCard({item,targetReps,onLog}){
+  const [editing,setEditing]=useState(false);
+  const [val,setVal]=useState(item.schedLog?.reps??item.target);
+  const ph=PH[item.target]||{label:"Review",color:C.muted};
+  const pct=Math.min(100,Math.round((item.total/targetReps)*100));
+  const done=!!item.schedLog;
+  useEffect(()=>{if(!editing&&!item.schedLog)setVal(item.target);},[item.target,item.schedLog,editing]);
+  return <div style={{background:"white",border:`1px solid ${done?"#BBF7D0":"#E2DDD6"}`,borderLeft:`4px solid ${done?C.success:ph.color}`,borderRadius:12,padding:"13px 15px",marginBottom:11}}>
+    <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}>
+      <div><span style={{fontWeight:700,fontSize:14}}>{item.label}</span><span style={{marginLeft:7,background:ph.color,color:"white",fontSize:10,fontWeight:700,borderRadius:20,padding:"2px 7px"}}>{ph.label}</span></div>
+      <div style={{fontSize:12,color:C.muted}}>{item.total}<span style={{opacity:.5}}>/{targetReps}</span>{item.bonusToday>0&&<span style={{color:C.accent,marginLeft:4}}>+{item.bonusToday}★</span>}</div>
+    </div>
+    <div style={{background:"#F0EDE8",borderRadius:100,height:5,marginBottom:11}}><div style={{width:`${pct}%`,background:pct>=100?C.success:C.primary,borderRadius:100,height:"100%",transition:"width .4s"}}/></div>
+    {done&&!editing
+      ?<div style={{display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+        <span style={{color:C.success,fontWeight:600,fontSize:13}}>✓ Logged {item.schedLog.reps}× today</span>
+        <button onClick={()=>{setEditing(true);setVal(item.schedLog.reps);}} style={{background:"none",border:"1px solid #E2DDD6",borderRadius:6,padding:"3px 9px",fontSize:12,color:C.muted,cursor:"pointer"}}>Edit</button>
+      </div>
+      :<div style={{display:"flex",gap:7,alignItems:"center"}}>
+        <span style={{fontSize:11,color:C.muted,whiteSpace:"nowrap"}}>Target: {item.target}×</span>
+        <div style={{display:"flex",border:"1px solid #E2DDD6",borderRadius:8,overflow:"hidden",flex:1}}>
+          <Adj onClick={()=>setVal(v=>Math.max(1,v-1))}>−</Adj>
+          <input type="number" min={1} value={val} onChange={e=>setVal(+e.target.value)} style={{flex:1,textAlign:"center",border:"none",fontSize:16,fontWeight:700,outline:"none",color:ph.color}}/>
+          <Adj onClick={()=>setVal(v=>v+1)}>+</Adj>
+        </div>
+        <button onClick={()=>{onLog(val);setEditing(false);}} style={{padding:"7px 15px",background:C.primary,color:"white",border:"none",borderRadius:8,fontWeight:700,cursor:"pointer",fontSize:13}}>{done?"Save":"Log"}</button>
+        {editing&&<button onClick={()=>setEditing(false)} style={{background:"none",border:"1px solid #E2DDD6",borderRadius:6,padding:"6px 8px",fontSize:12,cursor:"pointer"}}>✕</button>}
+      </div>}
+  </div>;
+}
+
+function PagesTab({pages,targetReps,today}){
+  const [sel,setSel]=useState(null);
+  if(sel){const pg=pages.find(p=>p.id===sel);if(!pg){setSel(null);return null;}return <PageDetail page={pg} targetReps={targetReps} today={today} onBack={()=>setSel(null)}/>;}
+  return <div>
+    <p style={{fontSize:13,color:C.muted,marginBottom:14}}>{pages.length} pages memorised · Tap for history</p>
+    {pages.length===0&&<p style={{textAlign:"center",color:C.muted,padding:"40px 0"}}>No pages yet.</p>}
+    <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill,minmax(115px,1fr))",gap:9}}>
+      {[...pages].reverse().map(p=>{
+        const tot=sumReps(p);const pct=Math.min(100,Math.round((tot/targetReps)*100));
+        const ph=PH[schedTgt(ddiff(p.completionDate,today))]||{label:"Daily",color:C.muted};
+        return <div key={p.id} onClick={()=>setSel(p.id)} style={{background:"white",border:"1px solid #E2DDD6",borderRadius:10,padding:"11px 12px",cursor:"pointer",borderTop:`3px solid ${pct>=100?C.success:C.primary}`}}>
+          <div style={{fontWeight:700,fontSize:13,color:C.primary,marginBottom:2}}>{p.label}</div>
+          <div style={{fontSize:10,color:ph.color,fontWeight:700,marginBottom:6}}>{ph.label}</div>
+          <div style={{background:"#F0EDE8",borderRadius:100,height:4,marginBottom:5}}><div style={{width:`${pct}%`,background:pct>=100?C.success:C.primary,borderRadius:100,height:"100%"}}/></div>
+          <div style={{fontSize:11,color:C.muted}}>{tot}/{targetReps}</div>
+        </div>;
+      })}
+    </div>
+  </div>;
+}
+
+function PageDetail({page,targetReps,today,onBack}){
+  const tot=sumReps(page);const pct=Math.min(100,Math.round((tot/targetReps)*100));
+  const byD=page.logs.reduce((acc,l)=>{(acc[l.date]=acc[l.date]||[]).push(l);return acc;},{});
+  const dates=Object.keys(byD).sort((a,b)=>b.localeCompare(a));
+  return <div>
+    <button onClick={onBack} style={{background:"none",border:"none",color:C.primary,cursor:"pointer",fontSize:14,fontWeight:600,padding:"0 0 12px",display:"flex",alignItems:"center",gap:4}}>← All Pages</button>
+    <Card style={{marginBottom:14}}>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
+        <div><h2 style={{margin:0,fontSize:20,color:C.primary}}>{page.label}</h2><p style={{margin:"4px 0 0",fontSize:12,color:C.muted}}>Memorised: {fmtFull(page.completionDate)}</p></div>
+        <div style={{textAlign:"right"}}><div style={{fontSize:26,fontWeight:800,color:C.primary,lineHeight:1}}>{tot}</div><div style={{fontSize:11,color:C.muted}}>of {targetReps}</div></div>
+      </div>
+      <div style={{background:"#F0EDE8",borderRadius:100,height:8,marginBottom:6}}><div style={{width:`${pct}%`,background:pct>=100?C.success:C.primary,borderRadius:100,height:"100%"}}/></div>
+      <div style={{fontSize:12,color:pct>=100?C.success:C.muted}}>{pct}% toward {targetReps}-rep target</div>
+    </Card>
+    <div style={{fontSize:11,fontWeight:800,color:C.muted,letterSpacing:.5,marginBottom:8}}>REVIEW HISTORY</div>
+    {dates.length===0?<p style={{color:C.muted,fontSize:14}}>No reviews logged yet.</p>
+      :dates.map(date=>{
+        const logs=byD[date];const dayTot=logs.reduce((s,l)=>s+l.reps,0);
+        const sc=logs.find(l=>l.type==="scheduled");const bon=logs.filter(l=>l.type==="bonus").reduce((s,l)=>s+l.reps,0);
+        return <div key={date} style={{background:"white",border:"1px solid #E2DDD6",borderRadius:9,padding:"10px 14px",marginBottom:7,display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <div><div style={{fontSize:13,fontWeight:600}}>{fmtSh(date)}</div>
+            <div style={{fontSize:11,color:C.muted,marginTop:2}}>{sc&&<span>{sc.reps}× scheduled</span>}{bon>0&&<span style={{color:C.accent}}>{sc?" · ":""}{bon}× bonus</span>}</div></div>
+          <div style={{fontWeight:700,fontSize:16,color:C.primary}}>{dayTot}×</div>
+        </div>;
+      })}
+  </div>;
+}
+
+function SurahsTab({rotation,onUpdateRotation,onJumpTo,onEditLabel}){
+  const [editing,setEditing]=useState(false);
+  const [tmp,setTmp]=useState(rotation.selectedNums||[]);
+  const [jumped,setJumped]=useState(null);
+  const [editingIdx,setEditingIdx]=useState(null);
+  const [editVal,setEditVal]=useState("");
+  const cur=rotation.schedule?.[rotation.currentIndex]||null;
+  const nxt=rotation.schedule?.length>0?rotation.schedule[(rotation.currentIndex+1)%rotation.schedule.length]:null;
+  const doJump=i=>{if(editingIdx!==null)return;onJumpTo(i);setJumped(i);setTimeout(()=>setJumped(null),1800);};
+  const startEdit=(e,i,item)=>{e.stopPropagation();setEditingIdx(i);setEditVal(item.customLabel||item.label);};
+  const saveEdit=(i)=>{onEditLabel(i,editVal);setEditingIdx(null);};
+  const cancelEdit=()=>{setEditingIdx(null);};
+
+  if(editing)return <div>
+    <button onClick={()=>setEditing(false)} style={{background:"none",border:"none",color:C.primary,cursor:"pointer",fontSize:14,fontWeight:600,padding:"0 0 12px",display:"flex",alignItems:"center",gap:4}}>← Back</button>
+    <h3 style={{fontSize:16,color:C.primary,margin:"0 0 4px"}}>Edit Surah Selection</h3>
+    <p style={{fontSize:12,color:C.muted,margin:"0 0 12px"}}>Surahs ≥9pp get their own session; shorter surahs are grouped to ~10pp.</p>
+    <div style={{display:"flex",gap:6,marginBottom:10}}>
+      <button onClick={()=>setTmp(SURAHS.map(s=>s.n))} style={{fontSize:12,padding:"4px 10px",border:"1px solid #E2DDD6",borderRadius:6,cursor:"pointer",background:"white",color:C.primary}}>All</button>
+      <button onClick={()=>setTmp([])} style={{fontSize:12,padding:"4px 10px",border:"1px solid #E2DDD6",borderRadius:6,cursor:"pointer",background:"white",color:C.muted}}>None</button>
+    </div>
+    <div style={{maxHeight:300,overflowY:"auto",border:"1px solid #E2DDD6",borderRadius:10,padding:"8px 10px",marginBottom:12}}>
+      {SURAHS.map(s=>{const sel=tmp.includes(s.n);return(
+        <div key={s.n} onClick={()=>setTmp(prev=>prev.includes(s.n)?prev.filter(x=>x!==s.n):[...prev,s.n].sort((a,b)=>a-b))} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 6px",borderRadius:7,cursor:"pointer",background:sel?"#1B4D3510":"transparent",marginBottom:1}}>
+          <div style={{width:16,height:16,borderRadius:4,border:"2px solid "+(sel?C.primary:"#E2DDD6"),background:sel?C.primary:"white",flexShrink:0,display:"flex",alignItems:"center",justifyContent:"center"}}>{sel&&<span style={{color:"white",fontSize:9,fontWeight:900}}>✓</span>}</div>
+          <span style={{fontSize:13,flex:1,fontWeight:sel?600:400}}>{s.n}. {s.name}</span>
+          <span style={{fontSize:11,color:s.pp>=9?"#1D4ED8":C.muted,fontWeight:s.pp>=9?700:400}}>{s.pp}pp{s.pp>=9?" ◆":""}</span>
+        </div>
+      );})}
+    </div>
+    <p style={{fontSize:11,color:C.muted,marginBottom:6}}>◆ = solo session (≥9pp) · others grouped to ~10pp</p>
+    <p style={{fontSize:12,color:C.muted,marginBottom:14}}>{tmp.length} surahs → {buildRotation(tmp).length} sessions</p>
+    <PBtn onClick={()=>{onUpdateRotation(tmp);setEditing(false);}}>Save & Rebuild Rotation</PBtn>
+  </div>;
+
+  return <div>
+    <div style={{background:C.primary,color:"white",borderRadius:12,padding:16,marginBottom:14}}>
+      <div style={{fontSize:10,opacity:.65,fontWeight:700,marginBottom:4,letterSpacing:.5}}>TODAY'S REVISION</div>
+      {cur?<>
+        <div style={{fontSize:17,fontWeight:700}}>{cur.customLabel||cur.label}</div>
+        <div style={{fontSize:11,opacity:.65,marginTop:4}}>Session {(rotation.currentIndex||0)+1} of {rotation.schedule?.length||0} · ~{cur.pages||"?"} pp.</div>
+      </>:<div style={{fontSize:14,opacity:.7}}>No surahs selected. Tap Edit.</div>}
+    </div>
+    {nxt&&<Card style={{marginBottom:14}}>
+      <div style={{fontSize:10,color:C.muted,fontWeight:700,marginBottom:3,letterSpacing:.4}}>NEXT SESSION</div>
+      <div style={{fontSize:14,fontWeight:600,color:C.primary}}>{nxt.customLabel||nxt.label}</div>
+    </Card>}
+    <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:4}}>
+      <div style={{fontSize:11,fontWeight:800,color:C.muted,letterSpacing:.4}}>FULL ROTATION ({rotation.schedule?.length||0} SESSIONS)</div>
+      <button onClick={()=>{setTmp(rotation.selectedNums||[]);setEditing(true);}} style={{fontSize:12,padding:"5px 12px",background:"white",border:"1px solid #E2DDD6",borderRadius:7,color:C.primary,cursor:"pointer",fontWeight:600}}>Edit Surahs</button>
+    </div>
+    <p style={{fontSize:11.5,color:C.muted,marginBottom:10}}>Tap to jump · Tap ✎ to rename a session.</p>
+    <div style={{maxHeight:360,overflowY:"auto"}}>
+      {(rotation.schedule||[]).map((item,i)=>{
+        const isCur=i===rotation.currentIndex;const isJ=jumped===i;const isEd=editingIdx===i;
+        const displayLabel=item.customLabel||item.label;
+        return <div key={i} style={{borderRadius:9,marginBottom:5,background:isJ?"#C9A84C20":isCur?"#1B4D3510":"white",border:"1px solid "+(isJ?C.accent:isCur?C.primary:"#E2DDD6"),transition:"all .15s",overflow:"hidden"}}>
+          {isEd
+            ?<div style={{padding:"10px 12px"}}>
+              <div style={{fontSize:10,color:C.muted,fontWeight:700,marginBottom:6,letterSpacing:.4}}>RENAME SESSION {i+1}</div>
+              <div style={{fontSize:11,color:C.muted,marginBottom:6}}>Auto: {item.label}</div>
+              <input value={editVal} onChange={e=>setEditVal(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")saveEdit(i);if(e.key==="Escape")cancelEdit();}} style={{width:"100%",padding:"8px 10px",border:"1px solid #E2DDD6",borderRadius:7,fontSize:13,outline:"none",fontFamily:"inherit",boxSizing:"border-box",marginBottom:8}} autoFocus/>
+              <div style={{display:"flex",gap:6}}>
+                <button onClick={()=>saveEdit(i)} style={{flex:1,padding:"7px",background:C.success,color:"white",border:"none",borderRadius:7,fontWeight:700,cursor:"pointer",fontSize:13}}>Save</button>
+                <button onClick={()=>{onEditLabel(i,null);cancelEdit();}} style={{padding:"7px 10px",background:"none",border:"1px solid #E2DDD6",borderRadius:7,fontSize:12,color:C.muted,cursor:"pointer"}}>Reset</button>
+                <button onClick={cancelEdit} style={{padding:"7px 10px",background:"none",border:"1px solid #E2DDD6",borderRadius:7,fontSize:12,color:C.muted,cursor:"pointer"}}>✕</button>
+              </div>
+            </div>
+            :<div onClick={()=>doJump(i)} style={{padding:"9px 13px",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer"}}>
+              <div style={{flex:1,minWidth:0}}>
+                <div style={{fontSize:13,fontWeight:isCur?700:400,color:isCur?C.primary:"#1A1A1A",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{displayLabel}</div>
+                {item.customLabel&&<div style={{fontSize:10,color:C.muted,marginTop:1}}>Custom label</div>}
+              </div>
+              <div style={{display:"flex",alignItems:"center",gap:6,flexShrink:0,marginLeft:8}}>
+                {isJ&&<span style={{fontSize:10,background:C.accent,color:"white",borderRadius:20,padding:"2px 7px"}}>✓ Set</span>}
+                {isCur&&!isJ&&<span style={{fontSize:10,background:C.primary,color:"white",borderRadius:20,padding:"2px 7px"}}>Today</span>}
+                <button onClick={e=>startEdit(e,i,item)} style={{background:"none",border:"1px solid #E2DDD6",borderRadius:6,padding:"3px 7px",fontSize:12,color:C.muted,cursor:"pointer",lineHeight:1}}>✎</button>
+              </div>
+            </div>}
+        </div>;
+      })}
+      {(rotation.schedule||[]).length===0&&<p style={{color:C.muted,fontSize:14,textAlign:"center",padding:"20px 0"}}>No surahs. Tap Edit Surahs.</p>}
+    </div>
+  </div>;
+}
+
+function SettingsTab({settings,split,pages,today,onUpdateSettings,onUpdateSplit,onEnableNotifs,onAddPage}){
+  const [showAdd,setShowAdd]=useState(false);
+  const [newLbl,setNewLbl]=useState(`Page ${pages.length+1}`);
+  const [newDt,setNewDt]=useState(today);
+  const [added,setAdded]=useState(false);
+  const [splitCalcd,setSplitCalcd]=useState(false);
+  useEffect(()=>{if(!added)setNewLbl(`Page ${pages.length+1}`);},[pages.length,added]);
+  const doAdd=()=>{if(!newLbl||!newDt)return;onAddPage(newLbl,newDt);setAdded(true);setTimeout(()=>{setAdded(false);setShowAdd(false);},2200);};
+  const autoSplit=()=>{const tot=pages.length;if(tot<2)return;const mid=Math.ceil(tot/2);onUpdateSplit({halfA:`Pages 1–${mid}`,halfB:`Pages ${mid+1}–${tot}`});setSplitCalcd(true);setTimeout(()=>setSplitCalcd(false),2000);};
+  return <div>
+    <SH icon="🔔" title="Notifications"/>
+    <Card style={{marginBottom:16}}>
+      <Fld label="Morning reminder"><input type="time" value={settings.morningTime} onChange={e=>onUpdateSettings({morningTime:e.target.value})} style={IS}/></Fld>
+      <Fld label="Evening reminder"><input type="time" value={settings.eveningTime} onChange={e=>onUpdateSettings({eveningTime:e.target.value})} style={IS}/></Fld>
+      {settings.notifEnabled
+        ?<div style={{display:"flex",justifyContent:"space-between",alignItems:"center",padding:"8px 0"}}><span style={{color:C.success,fontWeight:600,fontSize:13}}>✓ Notifications enabled</span><SmBtn onClick={()=>onUpdateSettings({notifEnabled:false})}>Disable</SmBtn></div>
+        :<button onClick={onEnableNotifs} style={{width:"100%",padding:10,background:C.accent,color:"white",border:"none",borderRadius:9,fontSize:14,fontWeight:700,cursor:"pointer",marginTop:6}}>Enable Notifications</button>}
+      <p style={{fontSize:11.5,color:C.muted,margin:"8px 0 0",lineHeight:1.5}}>This tab must remain open for reminders to fire.</p>
+    </Card>
+    <SH icon="📚" title="Baqarah Split"/>
+    <Card style={{marginBottom:16}}>
+      <Fld label="Half A label"><input type="text" value={split.halfA} onChange={e=>onUpdateSplit({halfA:e.target.value})} style={IS}/></Fld>
+      <Fld label="Half B label"><input type="text" value={split.halfB} onChange={e=>onUpdateSplit({halfB:e.target.value})} style={IS}/></Fld>
+      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginTop:8}}>
+        <div style={{fontSize:12,color:C.muted}}>Next due: <b style={{color:C.primary}}>Half {split.currentHalf}</b></div>
+        <button onClick={autoSplit} style={{fontSize:12,padding:"5px 11px",background:splitCalcd?C.success:"white",color:splitCalcd?"white":C.primary,border:`1px solid ${splitCalcd?C.success:C.primary}`,borderRadius:7,cursor:"pointer",fontWeight:600,transition:"all .2s"}}>{splitCalcd?"✓ Updated!":"Auto-calculate"}</button>
+      </div>
+      <p style={{fontSize:11.5,color:C.muted,marginTop:6,lineHeight:1.5}}>Auto-calculate splits your {pages.length} memorised pages at the midpoint (p. {Math.ceil(pages.length/2)||"–"}).</p>
+    </Card>
+    <SH icon="🎯" title="Target Repetitions"/>
+    <Card style={{marginBottom:16}}><Fld label="Total reps per page"><input type="number" min={10} max={500} value={settings.targetReps} onChange={e=>onUpdateSettings({targetReps:+e.target.value})} style={IS}/></Fld></Card>
+    <SH icon="➕" title="Add Completed Page"/>
+    <Card>
+      {showAdd
+        ?<><Fld label="Page label"><input type="text" value={newLbl} onChange={e=>setNewLbl(e.target.value)} style={IS}/></Fld>
+          <Fld label="Date completed"><input type="date" value={newDt} max={today} onChange={e=>setNewDt(e.target.value)} style={IS}/></Fld>
+          <PBtn onClick={doAdd} color={added?C.success:C.primary}>{added?"✓ Added!":"Add Page"}</PBtn>
+        </>
+        :<button onClick={()=>setShowAdd(true)} style={{width:"100%",padding:10,background:"white",border:`1.5px dashed ${C.primary}`,borderRadius:9,color:C.primary,fontSize:14,fontWeight:700,cursor:"pointer"}}>+ Add Completed Page</button>}
+    </Card>
+  </div>;
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App/>);
+</script>
+</body>
+</html>
